@@ -71,6 +71,9 @@ def run(resources, allow_stale):
         session.call('tp', '0.5', '100', '0.5')
         session.call('wait-ready', '40')
         build(session, checks)
+        # The last /fill's block updates reach the client after the server
+        # counts them; without this wait the first teleport lands on air.
+        session.call('wait', '20')
 
         ok, at = on_platform(walk(session, 'a'))
         checks.check('without SafeWalk a strafe walks off the edge', not ok, at)

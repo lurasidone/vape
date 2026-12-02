@@ -34,10 +34,13 @@ DOTS = gui_layout.dots('Inventory', MODULE)
 # holds the whole expanded frame, so nothing needs scrolling.
 PROFILES_ROW = ROW[1] + 10 + 18 + 18 + 24 + 30 + 30
 EDIT = (122 + 110 - 22, PROFILES_ROW + 20)
-# The popup panel is 300x220 centred on the 400x380 logical screen.
-PANEL = (50.0, 80.0, 300.0, 220.0)
-FIELD = (PANEL[0] + 8 + 112, PANEL[1] + PANEL[3] - 30 + 7)
-ADD = (PANEL[0] + PANEL[2] - 50, PANEL[1] + PANEL[3] - 30 + 7)
+# The click GUI's logical viewport for this window is 338x367 (the frame is
+# 676x734 at the host's 2x capture scale). The popup is 300x220 centred.
+LOGICAL = (338.0, 367.0)
+PANEL = ((LOGICAL[0] - 300.0) / 2.0, (LOGICAL[1] - 220.0) / 2.0, 300.0, 220.0)
+ADD_Y = PANEL[1] + PANEL[3] - 30.0
+FIELD = (PANEL[0] + 8 + 112, ADD_Y + 7)
+ADD = (PANEL[0] + PANEL[2] - 50, ADD_Y + 7)
 TAB_Y = PANEL[1] + 10
 PRESETS_TAB = (PANEL[0] + PANEL[2] - 140, TAB_Y)
 ITEMS_TAB = (PANEL[0] + PANEL[2] - 52, TAB_Y)
@@ -58,13 +61,12 @@ def run(resources):
             session.call('key', name, 'tap')
 
         def type_text(text):
-            """Real X key events into the focused window: the socket's `key`
-            only reaches the mod's input on the release, and the GUI's text
-            fields take presses."""
-            run = subprocess.run(['xdotool', 'type', '--delay', '40', text],
-                                 env=session.env, text=True, capture_output=True)
-            if run.returncode:
-                raise RuntimeError(run.stderr)
+            """Physical key taps through the control socket. The GUI's input
+            maps a press to its ASCII character, so this also covers hosts
+            without an X text tool."""
+            for character in text:
+                key(character)
+                session.call('wait', '1')
 
         def capture(name):
             session.capture(name)

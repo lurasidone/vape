@@ -10,6 +10,13 @@ thread_local! {
     static FLY_BEFORE: Cell<([f64; 3], f64, usize)> =
         const { Cell::new(([f64::NAN; 3], f64::NAN, 0)) };
     static INV_WALK: Cell<(usize, Option<crate::sprint::Keys>)> = const { Cell::new((0, None)) };
+    static SAFE_BEFORE: Cell<(usize, [f64; 3], f64, horizon_world::ground_support::GroundState)> =
+        const { Cell::new((0, [0.0; 3], 0.0, horizon_world::ground_support::GroundState {
+            on_ground: false,
+            horizontal_collision: false,
+            on_ground_no_blocks: false,
+            supporting_block: None,
+        })) };
     static SPRINT: Cell<usize> = const { Cell::new(0) };
     static TIMER: Cell<(usize, f32)> = const { Cell::new((0, 1.0)) };
     static TIMER_FRACTION: Cell<(usize, f32)> = const { Cell::new((0, 0.0)) };
@@ -39,6 +46,10 @@ pub trait PlayerMotionExt {
     ) -> Option<horizon_core::geometry::Vec3>;
     fn vape_rs_set_inv_walk(&self, keys: Option<crate::sprint::Keys>);
     fn vape_rs_take_inv_walk(&self) -> Option<crate::sprint::Keys>;
+    fn vape_rs_set_safe_before(&self);
+    fn vape_rs_take_safe_before(
+        &self,
+    ) -> Option<([f64; 3], f64, horizon_world::ground_support::GroundState)>;
     fn vape_rs_set_no_slowdown_sprint(&self, on: bool);
     fn vape_rs_no_slowdown_sprint(&self) -> bool;
 }
@@ -96,6 +107,38 @@ impl PlayerMotionExt for crate::motion::PlayerMotion {
                 cell.set((0, None));
                 keys
             })?
+        })
+    }
+    fn vape_rs_set_safe_before(&self) {
+        let id = self as *const Self as usize;
+        SAFE_BEFORE.with(|cell| {
+            cell.set((
+                id,
+                [self.position.x, self.position.y, self.position.z],
+                self.fall_distance,
+                self.ground,
+            ));
+        });
+    }
+    fn vape_rs_take_safe_before(
+        &self,
+    ) -> Option<([f64; 3], f64, horizon_world::ground_support::GroundState)> {
+        SAFE_BEFORE.with(|cell| {
+            let (id, position, fall_distance, ground) = cell.get();
+            (id == self as *const Self as usize).then(|| {
+                cell.set((
+                    0,
+                    [0.0; 3],
+                    0.0,
+                    horizon_world::ground_support::GroundState {
+                        on_ground: false,
+                        horizontal_collision: false,
+                        on_ground_no_blocks: false,
+                        supporting_block: None,
+                    },
+                ));
+                (position, fall_distance, ground)
+            })
         })
     }
     fn vape_rs_set_no_slowdown_sprint(&self, on: bool) {

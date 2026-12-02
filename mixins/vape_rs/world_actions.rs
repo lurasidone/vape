@@ -1,5 +1,5 @@
-use crate::game::vape_current_support::GameExt;
 use crate::game::vape_current_support::PlayerMotionExt;
+use crate::game::vape_current_support::GameExt;
 // Host side of the movement/world modules (the shared rotation manager,
 // Scaffold and its bridge modes, InvWalk, WindCharge, NoFall's jump release). It sits under game/remote.rs so the
 // remote use path, the open menu id and the physical keys are reachable.
@@ -378,10 +378,8 @@ fn inv_walk_keys_of(held: &inv_walk::Held) -> horizon_client::sprint::Keys {
     }
 }
 
-/// The keys InvWalk hands the local player's next controlled tick, when it is
-/// active for the current screen. The game-crate caller merges them into the
-/// tick's screen-released keys; the SDK's move hooks sit in the library crate
-/// and cannot read this module, so a `MODIFY_ARG` on that call asks for them.
+/// InvWalk's keys for the local tick when it is active for the current
+/// screen. The game-crate call hook merges them into the tick's own keys.
 pub fn inv_walk_keys(game: &Game<'_>) -> Option<horizon_client::sprint::Keys> {
     let client = crate::game::vape_rs::core::client().clone();
     let (gui_open, capturing) = with_client(&client, |runtime| {

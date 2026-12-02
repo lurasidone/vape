@@ -572,17 +572,32 @@ bindings = [
   { name = "mob", ty = "usize", value = "mob" },
 ]
 
-# Movement/world marks (InvWalk keys, NoSlowdown sprint) and LongJump's
-# vine/ice surface query, beside MotionWorld's private block lookups.
-
+# Movement/world marks (InvWalk keys, SafeWalk, NoSlowdown sprint) and
+# LongJump's vine/ice surface query, beside MotionWorld's private block
+# lookups. The marks are game-crate state: the library tick cannot read them,
+# so InvWalk merges the call's final keys here and SafeWalk is applied by the
+# existing post-tick hook.
 [[native.module]]
 id = "world-actions"
 file = "crates/horizon-client/src/game/network/remote/mod.rs"
 name = "vape_world_actions"
 source = "src/world_actions.rs"
 
-# InvWalk: the keys physically held behind a screen join the controlled
-# tick's (screen-released) keys; the helper re-dispatches once.
+# InvWalk: the final screen-gated keys of the local tick are merged with the
+# physically held movement keys before the controlled tick and its packet.
+[[native.mixin]]
+id = "inv-walk-keys"
+target = "horizon_client::game::remote::tick::Game::tick_local_player_body"
+kind = "MODIFY_ARG"
+selector = "self.mod_movement_keys"
+require = 1
+ordinal = 0
+argument = 0
+helper = "src/adapters/inv_walk_keys_sdk.rs"
+bindings = [
+ { name = "game", ty = "&crate::game::Game<'_>", value = "&*self" },
+ { name = "keys", ty = "crate::sprint::Keys", value = "$value" },
+]
 
 
 [[native.module]]
