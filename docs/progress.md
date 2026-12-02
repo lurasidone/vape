@@ -3315,3 +3315,20 @@ the on frame and not in the off frame (`colour-drawn`), so drifting clouds no
 longer drown the bow arc, and search matches its MSAA blend at tolerance 90.
 The MurderFinder callout also passes now that the overlay runs: the guest
 sends "VapeHost is the murderer!" and the host sees it.
+
+## 2026-12-02 — final snapshot and archive
+
+Archived the repository for maintenance only; the README carries the notice.
+Committed the pending current-SDK fixes: SafeWalk now rolls back the post-tick
+move in `fly_move_body` (the signed SDK does not expose the library
+edge-backoff trait), InvWalk merges the tick's final keys through the
+`MODIFY_ARG` hook, and the inventory/safe-walk scenarios use the current
+logical viewport and socket key taps. Removed leftover GUI input tracing.
+
+Validation: `cargo check --offline --workspace`, 515 lib tests,
+`cargo run -p xtask -- pack`, and `python3 -m py_compile` on the changed
+scenarios passed. The current-SDK candidate rebuilt through the isolated
+launcher home: 61 injections applied and `native-f1bb66f-44bf80114b3c`
+built. `cargo fmt --all --check` still reports pre-existing formatting in
+`src/ui/gui/rules_editor.rs` (unrelated, already on main). No new game
+scenario was run.

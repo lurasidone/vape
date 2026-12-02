@@ -2,6 +2,8 @@
 
 A from-scratch recreation of the **Vape** Minecraft client as a native Rust mod for the [Horizon](https://github.com/horizon-rust/horizon) client (Minecraft 26.3). It is not Java, not injected and has no accounts or online services: it runs locally as a Horizon native mod, and all settings, profiles, friends and macros stay on your machine.
 
+> **Archived — maintenance only.** Active development has stopped. This repository is kept as a historical snapshot and for maintenance fixes; the port described below remains incomplete.
+
 > **Status: work in progress.** Many modules exist, but only some have been validated in a real game, and visual/behavioral parity with the original is not claimed. See [docs/status.md](docs/status.md) and [docs/progress.md](docs/progress.md).
 
 ![Click GUI with every category frame open](docs/images/gui-all-modules.png)
